@@ -18,7 +18,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (u) => u * u * (3 - 2 * u);
 const fallCurve = (u) => 1 - Math.pow(1 - Math.pow(u, 1.6), 3.2);
 
-export function createVoid(canvas, photos, { onArrive, onSelect, onInteract } = {}) {
+export function createVoid(canvas, photos, { onArrive, onSelect, onInteract, onProgress } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x030205, 1);
@@ -59,6 +59,7 @@ export function createVoid(canvas, photos, { onArrive, onSelect, onInteract } = 
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
     const done = () => {
+      onProgress && onProgress((N - pending + 1) / N);
       if (--pending === 0 && loaded.length) {
         // Any photo that failed borrows a neighbour so no tile stays blank.
         failed.forEach((k, j) => drawCell(loaded[(j * 13) % loaded.length], k));

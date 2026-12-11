@@ -63,6 +63,49 @@ function layout() {
 window.addEventListener('resize', layout);
 layout();
 
+/* ---------- launch: a splash that tracks what is really loading ---------- */
+const splash = $('splash'), splashBar = $('splashBar'), splashMsg = $('splashMsg');
+const homeImgs = [...screen.querySelectorAll('img')];
+let homeDone = 0, atlasShare = 0, atlasEnough;
+const atlasReady = new Promise((r) => { atlasEnough = r; });
+const paintProgress = () => {
+  const p = 0.06 + 0.4 * (homeDone / homeImgs.length) + 0.54 * Math.min(1, atlasShare / 0.7);
+  splashBar.style.setProperty('--p', Math.min(1, p).toFixed(3));
+};
+const homeReady = Promise.all(homeImgs.map((img) =>
+  (img.complete ? Promise.resolve() : new Promise((r) => { img.onload = img.onerror = r; }))
+    .then(() => { homeDone++; paintProgress(); })));
+const MSGS = ['Finding restaurants near you', 'Finding more restaurants', 'Adding even more options', 'Still adding options'];
+let msgI = 0;
+const msgTimer = setInterval(() => {
+  splashMsg.textContent = MSGS[Math.min(++msgI, MSGS.length - 1)];
+  splashMsg.classList.remove('swap'); void splashMsg.offsetWidth; splashMsg.classList.add('swap');
+}, 1100);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function reveal() {
+  clearInterval(msgTimer);
+  splashBar.style.setProperty('--p', 1);
+  setTimeout(() => {
+    splash.classList.add('out');
+    document.body.classList.add('ready');
+    const top = screen.getBoundingClientRect().top;
+    for (const el of screen.querySelectorAll('[data-s]')) {
+      if (el.closest('.kb')) continue;
+      const y = (el.getBoundingClientRect().top - top) / fit;
+      if (y > 900) continue;
+      el.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 760, delay: 260 + y * 0.55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    }
+    setTimeout(() => { splash.remove(); state = 'idle'; }, 1150);
+  }, 320);
+}
+// Wait for the things you would notice missing, but never longer than 7 seconds.
+Promise.race([
+  Promise.all([homeReady, atlasReady, document.fonts ? document.fonts.ready : null, wait(Math.max(0, 1700 - performance.now()))]),
+  wait(7000),
+]).then(reveal);
+
 /* ---------- the void ---------- */
 const dish = $('dish'), dishAdd = $('dishAdd'), toast = $('toast');
 let cart = 0, toastTimer = 0;
@@ -70,6 +113,7 @@ const world = createVoid(canvas, PHOTOS, {
   onArrive() {
     hud.classList.add('on');
   },
+  onProgress(share) { atlasShare = share; paintProgress(); if (share >= 0.7) atlasEnough(); },
   onInteract() { hud.classList.add('used'); },
   onSelect(hit) {
     if (!hit) { dish.classList.remove('on'); return; }
@@ -101,7 +145,7 @@ dishAdd.addEventListener('click', () => {
 });
 
 /* ---------- the tap ---------- */
-let state = 'idle'; // idle → focus → suck → void → exit
+let state = 'loading'; // loading → idle → focus → suck → void → exit
 let hole = { x: 0, y: 0, max: 0 }, targets = [], t0 = 0;
 // ?freeze=1.2 stops the transition at that second, for checking a single frame.
 const freezeAt = parseFloat(new URLSearchParams(location.search).get('freeze')) || 0;

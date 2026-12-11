@@ -25,7 +25,8 @@ svg { display: block; fill: currentColor; }
     radial-gradient(1200px 700px at 50% 120%, #2a0d12 0%, transparent 60%),
     #08080b;
 }
-.chrome { position: absolute; color: #8d8d99; font-size: 12.500px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.chrome { opacity: 0; transition: opacity 1.200s .35s; position: absolute; color: #8d8d99; font-size: 12.500px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+body.ready .chrome { opacity: 1; }
 .chrome-tl { top: 28px; left: 34px; letter-spacing: 0; text-transform: none; }
 .chrome-tr { top: 32px; right: 34px; }
 .chrome-b { bottom: 30px; left: 34px; max-width: 250px; letter-spacing: .01em; line-height: 1.5; text-transform: none; font-weight: 500; font-size: 13.500px; color: #77777f; }
@@ -37,6 +38,8 @@ svg { display: block; fill: currentColor; }
   background: linear-gradient(145deg, #3b3b42, #121216 35%, #050506 70%, #2a2a30);
   box-shadow: 0 0 0 1.500px #4a4a52, 0 50px 120px -20px rgba(0,0,0,.9), 0 0 140px -30px rgba(229,56,59,.28);
 }
+@keyframes phoneIn { from { opacity: 0; transform: translateY(28px) scale(.965); } }
+.phone { animation: phoneIn 1s cubic-bezier(.2,.8,.2,1) backwards; }
 .island { position: absolute; z-index: 30; top: 22px; left: 50%; width: 118px; height: 33px; margin-left: -59px; border-radius: 20px; background: #000; }
 .screen { position: relative; width: 100%; height: 100%; border-radius: 47px; overflow: hidden; background: var(--bg); isolation: isolate; }
 
@@ -132,6 +135,23 @@ svg { display: block; fill: currentColor; }
 .key.space { max-width: none; flex: 5; font-size: 15px; }
 .key.go { max-width: none; flex: 2.400; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 1px 0 #8f1a22; }
 
+/* ---------- splash ---------- */
+.splash { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+  background: radial-gradient(120% 80% at 50% 36%, #f2524f 0%, #e5383b 42%, #b51825 100%);
+  transition: transform .9s cubic-bezier(.76,0,.24,1); will-change: transform; }
+.splash-mark { font-style: italic; font-weight: 800; font-size: 48px; letter-spacing: -.05em; opacity: 0; transform: translateY(12px) scale(.96); transition: opacity .6s, transform .9s cubic-bezier(.2,.9,.2,1); }
+.splash-tag { margin-top: 4px; font-size: 13.500px; font-weight: 600; color: rgba(255,255,255,.86); opacity: 0; transition: opacity .7s .25s; }
+.fonts .splash-mark { opacity: 1; transform: none; }
+.fonts .splash-tag { opacity: 1; }
+.splash-foot { position: absolute; left: 0; right: 0; bottom: 76px; display: flex; flex-direction: column; align-items: center; gap: 13px; opacity: 0; transition: opacity .6s .4s; }
+.fonts .splash-foot { opacity: 1; }
+.splash-bar { width: 136px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.26); overflow: hidden; }
+.splash-bar i { display: block; width: 100%; height: 100%; border-radius: 3px; background: #fff; transform-origin: left; transform: scaleX(var(--p, .05)); transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+.splash-msg { height: 14px; font-size: 10.500px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.82); }
+.splash-msg.swap { animation: phSwap .45s cubic-bezier(.2,.8,.2,1); }
+.splash.out { transform: translateY(-101%); }
+.splash.out .splash-mark, .splash.out .splash-tag, .splash.out .splash-foot { opacity: 0; transition: opacity .3s; }
+
 /* ---------- void layers ---------- */
 #void { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; display: block; clip-path: circle(0px at 50% 50%); pointer-events: none; touch-action: none; background: #030205; cursor: grab; }
 #void.live { pointer-events: auto; }
@@ -176,7 +196,7 @@ body.in-void .grain { opacity: .55; }
   .chrome { display: none; }
   .stage { background: var(--bg); }
   .phone-wrap { width: 100vw; height: 100dvh; transform: none; }
-  .phone { width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .phone { width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; animation: none; }
   .island { display: none; }
   .screen { border-radius: 0; }
   .status { display: none; }
